@@ -27,6 +27,7 @@
 #include <xbox/xboxrecomp.h>
 #include "game_check.h"
 #include "game_import.h"
+#include "iw_controls.h"
 
 /*
  * If xboxrecomp.h is not an umbrella header in your setup, include
@@ -809,6 +810,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
     /* Step 1: Load XBE */
     iw_default_env();
+    iw_controls_init();            /* Original / Modern controls (iw_controls.c) */
     {
         /* A downloaded build has no game yet. A disc image, default.xbe or
          * the game's folder dropped onto the exe is set up first; with no
