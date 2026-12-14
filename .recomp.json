@@ -1,0 +1,17 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "GunValkyrie",
+  "system": "Xbox",
+  "type": "recomp",
+  "original": {
+    "region": "USA",
+    "revision": "1",
+    "sha1": "ed24196edf52103d03bd294c123ae0ad2e41d346"
+  },
+  "project": "IronWing",
+  "status": "in-progress",
+  "targets": ["Windows"],
+  "toolchain": "Xboxrecomp",
+  "started": "2026-11-29",
+  "notes": "Bring-up. Title 5345000B, XDK 4134, plain D3D8."
+}

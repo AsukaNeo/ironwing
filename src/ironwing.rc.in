@@ -1,0 +1,43 @@
+/* Resources linked into the exe (CMakeLists.txt configures this file).
+ *
+ * RECOMP_ICON: the exe's icon, also on the window and taskbar.
+ * RECOMP_OVERLAY_LOGO: the project art, at the left of the F10 settings
+ * overlay (xboxrecomp src/video/fb_present.c).
+ * RECOMP_TITLE_CARD: the wordmark on the launcher's title card.
+ * RECOMP_TITLE_MARK: the author's mark, in a corner of that card.
+ * RECOMP_THEME: the settings menu's colours and fonts.
+ * Embedded so a packaged build needs no assets folder beside it. */
+#include <winver.h>
+
+RECOMP_ICON ICON "@IW_ICON@"
+RECOMP_OVERLAY_LOGO RCDATA "@IW_LOGO@"
+RECOMP_TITLE_CARD RCDATA "@IW_TITLE@"
+RECOMP_TITLE_MARK RCDATA "@IW_TITLE_MARK@"
+RECOMP_THEME RCDATA "@IW_THEME@"
+
+/* What Explorer shows under Properties > Details. */
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     @IW_VERSION_RC@
+PRODUCTVERSION  @IW_VERSION_RC@
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      "AsukaNeo"
+            VALUE "FileDescription",  "IronWing - GunValkyrie for Windows"
+            VALUE "FileVersion",      "@IW_VERSION@"
+            VALUE "InternalName",     "IronWing"
+            VALUE "LegalCopyright",   "IronWing is MIT licensed. GunValkyrie belongs to its rights holders."
+            VALUE "OriginalFilename", "ironwing.exe"
+            VALUE "ProductName",      "IronWing"
+            VALUE "ProductVersion",   "@IW_VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
