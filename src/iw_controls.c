@@ -37,9 +37,14 @@
  * focus (F9 lets go, the settings menu gives it back). Left click fires;
  * right click is quick turn in Modern and jump in Original; mouse X1 dashes.
  *
+ * Look up/down: the game aims like a flight stick (push the right stick up
+ * to look down) and has no option to change it. Standard, the default, flips
+ * the right stick's vertical axis in the report, so the pad, the arrow keys
+ * and mouse aim all look up when pushed up; Flight leaves the game's own.
+ *
  * Settings > Controls: Control scheme ([input] controls=modern or original,
- * IW_CONTROLS) and Mouse aim ([input] mouse_aim=1 or 0, IW_MOUSE_AIM) in
- * ironwing.ini. The Controls reference row shows the chosen scheme on a
+ * IW_CONTROLS), Look up/down ([input] look=standard or flight, IW_LOOK) and
+ * Mouse aim ([input] mouse_aim=1 or 0, IW_MOUSE_AIM) in ironwing.ini. The Controls reference row shows the chosen scheme on a
  * drawn pad.
  */
 #include <windows.h>
@@ -60,6 +65,8 @@ extern void (*g_xbox_keyboard_bindings_hook)(InputBindings *b);
 enum { IW_ORIGINAL, IW_MODERN };
 static volatile int s_scheme = IW_MODERN;
 static volatile int s_mouse;            /* mouse aim, off until asked for */
+enum { IW_LOOK_FLIGHT, IW_LOOK_STANDARD };
+static volatile int s_look = IW_LOOK_STANDARD;
 
 /* ---- the pad: the report the title reads ----------------------------------
  *
@@ -147,6 +154,11 @@ static void modern_report(int pad, uint8_t *r)
 
 static void report_hook(int pad, uint8_t *r)
 {
+    /* First, so Modern's injected pushes below keep the game's own sense. */
+    if (s_look == IW_LOOK_STANDARD) {
+        int16_t v = stick(r, 3);
+        set_stick(r, 3, v == -32768 ? (int16_t)32767 : (int16_t)-v);
+    }
     if (s_scheme == IW_MODERN)
         modern_report(pad, r);
 }
@@ -240,6 +252,20 @@ static const FbGameChoice s_choice = {
     2, s_names, s_values, IW_MODERN, scheme_get, scheme_set
 };
 
+static int look_get(void) { return s_look; }
+static void look_set(int v) { s_look = v == IW_LOOK_FLIGHT ? IW_LOOK_FLIGHT : IW_LOOK_STANDARD; }
+
+static const char *const s_look_names[] = { "Flight", "Standard" };
+static const char *const s_look_values[] = { "flight", "standard" };
+
+static const FbGameChoice s_look_choice = {
+    "Look up/down", "Layout",
+    "Standard: push the right stick up (or the mouse forward) to look up. Flight is the "
+    "game's own, like a flight stick: push up to look down.",
+    "input", "look", "IW_LOOK",
+    2, s_look_names, s_look_values, IW_LOOK_STANDARD, look_get, look_set
+};
+
 static const char *const s_onoff[] = { "Off", "On" };
 static const char *const s_onoff_ini[] = { "0", "1" };
 
@@ -299,6 +325,7 @@ void iw_controls_init(void)
     g_xbox_pad_report_hook = report_hook;
     g_xbox_keyboard_bindings_hook = keys_hook;
     xbox_FbAddChoice(&s_choice);
+    xbox_FbAddChoice(&s_look_choice);
     xbox_FbAddChoice(&s_mouse_choice);
     xbox_FbSetControlsCard(card, "Controls reference",
                            "The chosen control scheme on a controller, with the keyboard and mouse under it.");
