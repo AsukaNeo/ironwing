@@ -162,6 +162,17 @@ static void iw_default_env(void)
          * demo runs at 8 fps; with it, 60. Nothing seen so far reads the
          * frame back on the CPU. */
         { "RECOMP_GPU_16BIT",       "1" },
+        /* The game lights its characters and scenery with fixed-function
+         * lights; off, Kelly and the mechs came out flat white. */
+        { "RECOMP_FF_LIGHTING",     "1" },
+        /* Waterfalls and other scrolling effects use texture matrices; off,
+         * the waterfalls were hard white stripes. */
+        { "RECOMP_FF_TEXMAT",       "1" },
+        /* The fence moves when the walker reaches D3D's semaphore release.
+         * The mirror reported every kick consumed at once, the game refilled
+         * vertex buffers still to be drawn, and the menus flashed old frames
+         * on every other flip. */
+        { "RECOMP_FENCE_SEM",       "1" },
     };
     size_t i;
     for (i = 0; i < sizeof defaults / sizeof defaults[0]; i++)
@@ -758,7 +769,54 @@ static DWORD WINAPI iw_stall_thread(LPVOID unused)
     for (;;) {
         uint32_t last;
         DWORD quiet;
-        Sleep(1000);
+        /* IW_STACK_FLAG=<file>: debug only. While the file exists, append a
+         * report (every thread's stack) every 100 ms, up to 8 per
+         * appearance, to sample a moment the game is busy rather than
+         * stopped. */
+        static const char *snap = (const char *)-1;
+        static int snaps;
+        if (snap == (const char *)-1)
+            snap = getenv("IW_STACK_FLAG");
+        {
+            /* IW_MEM_FLAG=<file>: debug only. Each time the file appears,
+             * write the first 64 MB of guest memory to ironwing_mem_<n>.bin. */
+            static const char *mf = (const char *)-1;
+            static int mem_armed = 1, mem_n;
+            if (mf == (const char *)-1)
+                mf = getenv("IW_MEM_FLAG");
+            if (mf) {
+                if (GetFileAttributesA(mf) != INVALID_FILE_ATTRIBUTES) {
+                    if (mem_armed) {
+                        char name[64];
+                        FILE *f;
+                        mem_armed = 0;
+                        snprintf(name, sizeof name, "ironwing_mem_%d.bin", mem_n++);
+                        if ((f = fopen(name, "wb")) != NULL) {
+                            fwrite((const void *)(uintptr_t)xbox_GetMemoryOffset(), 1, 64u << 20, f);
+                            fclose(f);
+                        }
+                        fprintf(stderr, "[MEM] %s written\n", name);
+                    }
+                } else
+                    mem_armed = 1;
+                if (!snap)
+                    Sleep(20);
+            }
+        }
+        if (snap) {
+            DWORD a = GetFileAttributesA(snap);
+            if (a != INVALID_FILE_ATTRIBUTES && snaps < 8) {
+                FILE *f = fopen("ironwing_stacks.txt", "a");
+                snaps++;
+                if (f) {
+                    iw_stall_report(f, 0);
+                    fclose(f);
+                }
+            } else if (a == INVALID_FILE_ATTRIBUTES)
+                snaps = 0;
+            Sleep(100);
+        } else if (!getenv("IW_MEM_FLAG"))
+            Sleep(1000);
         last = xbox_FramebufferWindowLastFrameMs();
         if (!last)
             continue;                       /* no frame yet: still starting */
