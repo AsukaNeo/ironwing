@@ -1,0 +1,5 @@
+{
+  "title": "GunValkyrie (IronWing)",
+  "description": "IronWing is GunValkyrie for the original Xbox, recompiled to run natively on Windows: no emulator. Beta: the missions play with music, speech and sound effects on a Vulkan or Direct3D 11 renderer, up to 8x the Xbox resolution, with SMAA and FSR 1, and a modern control scheme that puts boost, quick turn and napalm on the shoulder buttons. The game can still freeze now and then.",
+  "install_notes": "Needs your own GunValkyrie for the original Xbox, the North American release (default.xbe SHA-1 ed24196edf52103d03bd294c123ae0ad2e41d346), as a disc image (.iso) or its files. Unzip the release anywhere outside Program Files, start ironwing.exe and choose your disc image or game folder when it asks. A disc image is unpacked next to the exe, so leave about 1 GB free. Needs 64-bit Windows 10 or 11 and a graphics card with Vulkan 1.3 or Direct3D 11."
+}

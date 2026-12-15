@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.9.0-beta (2026-12-15)
+
+The first public build.
+
+- GunValkyrie's title screens, stage menu and missions on the GPU (Vulkan by
+  default, Direct3D 11 optional), up to 8x the Xbox's resolution, with SMAA,
+  FSR 1, sharpening and HUD upscaling.
+- Modern and Original control schemes, keyboard, optional mouse aim, a look
+  up/down option and a controls card in Settings > Controls.
+- Fixed on the way: menus flashing old frames, the picture freezing on every
+  boost dash, sound effects playing as noise, and a hang while loading.
+- Known: the game can still freeze or close now and then. That's the main
+  thing to fix before 1.0.

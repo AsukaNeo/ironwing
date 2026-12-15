@@ -9,9 +9,38 @@
     "sha1": "ed24196edf52103d03bd294c123ae0ad2e41d346"
   },
   "project": "IronWing",
-  "status": "in-progress",
-  "targets": ["Windows"],
+  "status": "released",
+  "targets": [
+    "Windows"
+  ],
   "toolchain": "Xboxrecomp",
   "started": "2026-11-29",
-  "notes": "Bring-up. Title 5345000B, XDK 4134, plain D3D8."
+  "notes": "Beta (0.9). The missions play with music, speech and sound effects on a Vulkan renderer (Direct3D 11 optional), up to 8x the Xbox resolution, with SMAA, FSR 1 and HUD upscaling. Modern and Original control schemes, keyboard, optional mouse aim. Needs your own North American copy. Known: the game can still freeze or close now and then, the main problem before 1.0.",
+  "approach": "Static recompilation of the XBE to C with xboxrecomp; NV2A pushbuffers drawn by a Vulkan back end (Direct3D 11 optional), with fixed-function lighting, bump-mapped water and the boost blur composite on the GPU",
+  "maintainers": [
+    {
+      "name": "AsukaNeo",
+      "link": "https://github.com/AsukaNeo"
+    }
+  ],
+  "links": [
+    {
+      "label": "Download",
+      "url": "https://github.com/AsukaNeo/ironwing/releases"
+    },
+    {
+      "label": "Source",
+      "url": "https://github.com/AsukaNeo/ironwing"
+    }
+  ],
+  "tags": [
+    "beta",
+    "upscaling",
+    "launcher"
+  ],
+  "help": [
+    "Intermittent freezes and crashes (loading, long sessions)",
+    "Saving needs testing",
+    "Testing on more graphics cards"
+  ]
 }

@@ -42,3 +42,6 @@ ironwing_stall.txt
 # IW_STACK_FLAG stack samples and IW_MEM_FLAG guest-memory dumps (game-derived)
 ironwing_stacks.txt
 ironwing_mem_*.bin
+# local build notes and toolkit work in progress
+*.out
+patches-wip/
