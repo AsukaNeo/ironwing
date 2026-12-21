@@ -44,8 +44,10 @@
  *
  * Settings > Controls: Control scheme ([input] controls=modern or original,
  * IW_CONTROLS), Look up/down ([input] look=standard or flight, IW_LOOK) and
- * Mouse aim ([input] mouse_aim=1 or 0, IW_MOUSE_AIM) in ironwing.ini. The Controls reference row shows the chosen scheme on a
- * drawn pad.
+ * Mouse aim ([input] mouse_aim=1 or 0, IW_MOUSE_AIM) in ironwing.ini. The
+ * Controls reference row shows the chosen scheme on a drawn pad, and
+ * Controls on screen ([input] onscreen=1 or 0, IW_ONSCREEN) shows it beside
+ * the picture in a mission (iw_help.c).
  */
 #include <windows.h>
 #include <stdint.h>
@@ -277,6 +279,18 @@ static const FbGameChoice s_mouse_choice = {
     2, s_onoff, s_onoff_ini, 0, mouse_get, mouse_set
 };
 
+static volatile int s_onscreen = 1;
+static int onscreen_get(void) { return s_onscreen; }
+static void onscreen_set(int v) { s_onscreen = v != 0; }
+
+static const FbGameChoice s_onscreen_choice = {
+    "Controls on screen", "Layout",
+    "In a mission, the controls in use beside the picture when the window leaves room "
+    "either side of it, or a small card in its top-left corner when it doesn't.",
+    "input", "onscreen", "IW_ONSCREEN",
+    2, s_onoff, s_onoff_ini, 1, onscreen_get, onscreen_set
+};
+
 static const FbControlsCard s_card_modern = {
     "Modern controls",
     {
@@ -320,6 +334,10 @@ static const FbControlsCard *card(void)
     return s_scheme == IW_MODERN ? &s_card_modern : &s_card_original;
 }
 
+const struct FbControlsCard *iw_controls_card(void) { return card(); }
+int iw_controls_modern(void) { return s_scheme == IW_MODERN; }
+int iw_controls_onscreen(void) { return s_onscreen; }
+
 void iw_controls_init(void)
 {
     g_xbox_pad_report_hook = report_hook;
@@ -327,6 +345,7 @@ void iw_controls_init(void)
     xbox_FbAddChoice(&s_choice);
     xbox_FbAddChoice(&s_look_choice);
     xbox_FbAddChoice(&s_mouse_choice);
+    xbox_FbAddChoice(&s_onscreen_choice);
     xbox_FbSetControlsCard(card, "Controls reference",
                            "The chosen control scheme on a controller, with the keyboard and mouse under it.");
 }

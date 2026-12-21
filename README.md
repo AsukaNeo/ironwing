@@ -58,7 +58,7 @@ top. Nothing from the game is included here.
 
 - ✅ The title screens, the stage menu and the missions, with music, speech and sound effects
 - ✅ GPU renderer (Vulkan, or Direct3D 11 from the settings) with the game's lighting, bump-mapped water and boost blur, up to 8x the Xbox's resolution
-- ✅ Original and Modern control schemes, the keyboard, optional mouse aim, and a look up/down option (the game only aims like a flight stick)
+- ✅ Original and Modern control schemes, the keyboard, optional mouse aim, a look up/down option (the game only aims like a flight stick), and the controls on screen during a mission
 - ✅ A title screen and a settings menu (also over the game on F10) shared by every AsukaNeo port, with prompts for Xbox and PlayStation pads or the keyboard
 - 🚧 **Freezes:** the game can stop now and then, most often while loading or after a long session. This is the main thing to fix before 1.0
 - 🚧 Saving hasn't been tested much yet: keep a copy of the `saves` folder
@@ -121,6 +121,11 @@ boost), RT fires, and the face buttons pick weapons.
 **Original** is the game's own layout. Switch under Settings > Controls, where
 a drawn card shows the chosen layout.
 
+**Controls on screen:** in a mission the chosen layout's controls sit beside
+the picture when the window is wider than the 4:3 picture, or in a small card
+in its top-left corner when there's no room (widescreen, or a 4:3 window). The
+card hides while the game is paused. Turn it off under Settings > Controls.
+
 **Keyboard (Modern):** WASD move, arrow keys aim, Space jump, Right Ctrl fire,
 Shift boost dash, Q quick turn, F napalm, 1-4 weapons, Tab map, T timer, Enter
 or Esc pause, Backspace back. **Mouse aim** is off by default; switched on, the
@@ -148,7 +153,8 @@ the title card:
   menu upscaling** (Super-xBR) and **Brightness**
 - **Frame generation** and an **FPS counter**
 - **Controls**: the scheme (Modern or Original), **Look up/down** (Standard,
-  the default, or the game's Flight), **Mouse aim** and the controls card
+  the default, or the game's Flight), **Mouse aim**, **Controls on screen**
+  and the controls card
 - **Rumble**, an extra **stick dead zone** for worn sticks, and **square
   stick**, which stretches a modern pad's diagonals to the corners the way the
   original Xbox pad reached them

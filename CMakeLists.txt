@@ -26,6 +26,7 @@ add_executable(${PROJECT_NAME} WIN32
     src/xiso.c                   # Xbox disc image reader
     src/prof_sampler.c           # sampling profiler, off unless RECOMP_PROF=1
     src/iw_controls.c            # Original / Modern control schemes, controls card
+    src/iw_help.c                # the controls on screen in a mission
     ${RECOMP_GEN_SOURCES}
 )
 target_include_directories(${PROJECT_NAME} PRIVATE

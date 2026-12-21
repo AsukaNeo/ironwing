@@ -25946,10 +25946,10 @@ index 3fafbe7..fdcb08d 100644
  endif()
 diff --git a/src/video/fb_about.c b/src/video/fb_about.c
 new file mode 100644
-index 0000000..8938b4b
+index 0000000..ab95adc
 --- /dev/null
 +++ b/src/video/fb_about.c
-@@ -0,0 +1,187 @@
+@@ -0,0 +1,188 @@
 +/* fb_about.c - the settings menu's About tab (fb_present.c).
 + *
 + * The tab lists the other ports by the same author and where to report a
@@ -25993,6 +25993,7 @@ index 0000000..8938b4b
 +    { "AgesGTOffline",  "AgesGT Offline",  "Sega GT Online",                   "agesgt-offline" },
 +    { "TitaniumLegion", "Titanium Legion", "Steel Battalion (alpha)",          "titanium-legion" },
 +    { "IronWing",       "IronWing",        "GunValkyrie (beta)",               "ironwing" },
++    { "SwordsToAGunfight2", "Swords to a Gunfight 2", "Unreal Championship 2 (beta)", "swordstoagunfight2" },
 +};
 +#define NPORTS ((int)(sizeof s_ports / sizeof s_ports[0]))
 +
@@ -26235,7 +26236,7 @@ index 0000000..f526b4b
 +#endif
 +#endif
 diff --git a/src/video/fb_present.c b/src/video/fb_present.c
-index cee70c0..8f927bc 100644
+index cee70c0..05dde3f 100644
 --- a/src/video/fb_present.c
 +++ b/src/video/fb_present.c
 @@ -7,28 +7,92 @@
@@ -26526,7 +26527,7 @@ index cee70c0..8f927bc 100644
          memcpy(dst, s_present[s_present_idx],
                 (size_t)s_fb_width * s_fb_height * 4);
          copied = 1;
-@@ -241,76 +316,453 @@ void xbox_FramebufferWindowFrameStats(uint32_t draws)
+@@ -241,76 +316,466 @@ void xbox_FramebufferWindowFrameStats(uint32_t draws)
      InterlockedExchange(&s_frame_draws, (LONG)draws);
  }
  
@@ -26889,6 +26890,19 @@ index cee70c0..8f927bc 100644
 +    *y = (ch - *h) / 2;
 +}
 +
++/* Where the picture sits in a cw x ch client area, for a title drawing
++ * around it (a layer hook). */
++void xbox_FramebufferPictureRect(int cw, int ch, int *x, int *y, int *w, int *h)
++{
++    fit_rect(cw, ch, x, y, w, h);
++}
++
++/* A title's own layer over the frame, for the help it wants to show: called
++ * on the presenting thread each frame with a window-sized BGRA image and a DC
++ * on it. Returns 0 to hide the layer, 1 to show it as it stands, 2 when it
++ * has just repainted it (GDI leaves alpha at zero, so it sets alpha too). */
++int (*g_xbox_fb_layer_hook)(HDC dc, uint32_t *bits, int w, int h);
++
 +/* ---- window ------------------------------------------------------------- */
 +
 +static volatile LONG s_resized;       /* the client area changed size */
@@ -27032,7 +27046,7 @@ index cee70c0..8f927bc 100644
          /* RECOMP_KEY_TRACE: each key as it arrives, edge-triggered.
           *
           * The obvious diagnostic -- sampling which keys are held, once a
-@@ -332,43 +784,23 @@ static LRESULT CALLBACK fb_wndproc(HWND h, UINT m, WPARAM w, LPARAM l)
+@@ -332,43 +797,23 @@ static LRESULT CALLBACK fb_wndproc(HWND h, UINT m, WPARAM w, LPARAM l)
      case WM_KEYUP:
      case WM_SYSKEYUP:
          xbox_InputKeySet((int)w, 0);
@@ -27087,7 +27101,7 @@ index cee70c0..8f927bc 100644
      }
      return DefWindowProcA(h, m, w, l);
  }
-@@ -454,206 +886,3899 @@ int xbox_FramebufferDumpBmp(const char *path)
+@@ -454,200 +899,3941 @@ int xbox_FramebufferDumpBmp(const char *path)
      return 0;
  }
  
@@ -27284,14 +27298,14 @@ index cee70c0..8f927bc 100644
 -                               work.top + ((work.bottom - work.top) - (r.bottom - r.top)) / 2,
 -                               r.right - r.left, r.bottom - r.top,
 -                               NULL, NULL, GetModuleHandleA(NULL), NULL);
--    }
--    if (!hwnd) {
--        InterlockedExchange(&s_fb_running, 0);
--        return 0;
 +        for (i = OV_FULLSCREEN; i <= OV_VOLUME; i++)
 +            if (!(no_wide && i == OV_WIDE))
 +                rows[n++] = i;
      }
+-    if (!hwnd) {
+-        InterlockedExchange(&s_fb_running, 0);
+-        return 0;
+-    }
 -    hdc = GetDC(hwnd);
 -    {
 -        const char *fs = getenv("RECOMP_FULLSCREEN");
@@ -27499,11 +27513,7 @@ index cee70c0..8f927bc 100644
 +    if (i == OV_ABOUT || i == OV_ABOUTBACK) {
 +        *label = i == OV_ABOUT ? "About and more ports" : "Back";
 +        value[0] = 0;
-         return;
--    th = CreateThread(NULL, 0, fb_thread, NULL, 0, NULL);
--    if (th)
--        CloseHandle(th);
--    else
++        return;
 +    }
 +    if (i >= OV_GAME0 && i <= OV_GAMELAST) {
 +        const FbGameChoice *c = s_game[i - OV_GAME0];
@@ -29361,6 +29371,9 @@ index cee70c0..8f927bc 100644
 +    ID3D11BlendState        *blend;
 +    ID3D11Texture2D         *ov_tex;
 +    ID3D11ShaderResourceView *ov_srv;
++    ID3D11Texture2D         *layer_tex;
++    ID3D11ShaderResourceView *layer_srv;
++    int                      layer_w, layer_h;
 +    int                      ov_w, ov_h;
 +    /* Post-processing: the passes, and two frame-sized targets they
 +     * ping-pong between. */
@@ -29655,6 +29668,7 @@ index cee70c0..8f927bc 100644
 +    SAFE_RELEASE(d3d.smp[0]); SAFE_RELEASE(d3d.smp[1]);
 +    SAFE_RELEASE(d3d.pso); SAFE_RELEASE(d3d.blend);
 +    SAFE_RELEASE(d3d.ov_srv); SAFE_RELEASE(d3d.ov_tex);
++    SAFE_RELEASE(d3d.layer_srv); SAFE_RELEASE(d3d.layer_tex);
 +    d3d.ov_w = d3d.ov_h = 0;
 +    d3d_post_free();
 +    SAFE_RELEASE(d3d.ps_cas); SAFE_RELEASE(d3d.ps_fxaa); SAFE_RELEASE(d3d.ps_bright);
@@ -30552,6 +30566,89 @@ index cee70c0..8f927bc 100644
 +static int  s_fg_shown;
 +static LONG s_fg_presents;
 +
++/* The title's layer: a DIB the hook paints, copied up when it repaints. */
++static void layer_draw(int cw, int ch)
++{
++    static HDC dc;
++    static HBITMAP bmp;
++    static uint32_t *bits;
++    static int bw, bh;
++    D3D11_VIEWPORT vp;
++    D3D11_MAPPED_SUBRESOURCE map;
++    int state, row;
++
++    if (cw < 1 || ch < 1)
++        return;
++    if (bw != cw || bh != ch) {
++        BITMAPINFO bi;
++        if (!dc) dc = CreateCompatibleDC(NULL);
++        memset(&bi, 0, sizeof bi);
++        bi.bmiHeader.biSize = sizeof bi.bmiHeader;
++        bi.bmiHeader.biWidth = cw;
++        bi.bmiHeader.biHeight = -ch;
++        bi.bmiHeader.biPlanes = 1;
++        bi.bmiHeader.biBitCount = 32;
++        bi.bmiHeader.biCompression = BI_RGB;
++        {
++            uint32_t *fresh = NULL;
++            HBITMAP made = CreateDIBSection(NULL, &bi, DIB_RGB_COLORS, (void **)&fresh, NULL, 0);
++            if (!made)
++                return;
++            SelectObject(dc, made);
++            if (bmp) DeleteObject(bmp);
++            bmp = made;
++            bits = fresh;
++        }
++        bw = cw; bh = ch;
++    }
++    state = g_xbox_fb_layer_hook(dc, bits, cw, ch);
++    if (!state)
++        return;
++    if (!d3d.layer_tex || d3d.layer_w != cw || d3d.layer_h != ch) {
++        D3D11_TEXTURE2D_DESC od;
++        SAFE_RELEASE(d3d.layer_srv);
++        SAFE_RELEASE(d3d.layer_tex);
++        memset(&od, 0, sizeof od);
++        od.Width = (UINT)cw;
++        od.Height = (UINT)ch;
++        od.MipLevels = 1;
++        od.ArraySize = 1;
++        od.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
++        od.SampleDesc.Count = 1;
++        od.Usage = D3D11_USAGE_DYNAMIC;
++        od.BindFlags = D3D11_BIND_SHADER_RESOURCE;
++        od.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
++        if (FAILED(ID3D11Device_CreateTexture2D(d3d.dev, &od, NULL, &d3d.layer_tex))
++            || FAILED(ID3D11Device_CreateShaderResourceView(d3d.dev,
++                          (ID3D11Resource *)d3d.layer_tex, NULL, &d3d.layer_srv))) {
++            SAFE_RELEASE(d3d.layer_srv);
++            SAFE_RELEASE(d3d.layer_tex);
++            return;
++        }
++        d3d.layer_w = cw;
++        d3d.layer_h = ch;
++        state = 2;
++    }
++    if (state == 2
++        && SUCCEEDED(ID3D11DeviceContext_Map(d3d.ctx, (ID3D11Resource *)d3d.layer_tex,
++                                             0, D3D11_MAP_WRITE_DISCARD, 0, &map))) {
++        GdiFlush();
++        for (row = 0; row < ch; row++)
++            memcpy((uint8_t *)map.pData + (size_t)row * map.RowPitch,
++                   bits + (size_t)row * cw, (size_t)cw * 4);
++        ID3D11DeviceContext_Unmap(d3d.ctx, (ID3D11Resource *)d3d.layer_tex, 0);
++    }
++    memset(&vp, 0, sizeof vp);
++    vp.Width = (float)cw; vp.Height = (float)ch;
++    vp.MaxDepth = 1.0f;
++    ID3D11DeviceContext_RSSetViewports(d3d.ctx, 1, &vp);
++    ID3D11DeviceContext_PSSetShader(d3d.ctx, d3d.pso, NULL, 0);
++    ID3D11DeviceContext_PSSetShaderResources(d3d.ctx, 1, 1, &d3d.layer_srv);
++    ID3D11DeviceContext_OMSetBlendState(d3d.ctx, d3d.blend, NULL, 0xFFFFFFFFu);
++    ID3D11DeviceContext_Draw(d3d.ctx, 3, 0);
++    ID3D11DeviceContext_OMSetBlendState(d3d.ctx, NULL, NULL, 0xFFFFFFFFu);
++}
++
 +/* Upload s_rgb and draw it letterboxed. Returns the Present result. */
 +static HRESULT d3d_present(HWND hwnd)
 +{
@@ -30634,6 +30731,10 @@ index cee70c0..8f927bc 100644
 +     * exactly, and sharpening or FXAA moves pixels near edges off it. */
 +    xbox_PvideoDrawD3D11(d3d.dev, d3d.ctx, srv, (float)x, (float)y, (float)w, (float)h,
 +                         s_fb_width, s_fb_height);
++
++    /* The title's layer. */
++    if (g_xbox_fb_layer_hook && !s_launcher && d3d.pso && d3d.blend)
++        layer_draw(cr.right, cr.bottom);
 +
 +    /* The overlay, over the whole client area at its own resolution. */
 +    if (ov_visible() && d3d.pso && d3d.blend) {
@@ -31108,11 +31209,10 @@ index cee70c0..8f927bc 100644
 +    if (!getenv("RECOMP_FB_WINDOW") || s_fb_closed)
 +        return;
 +    if (InterlockedCompareExchange(&s_fb_running, 1, 0) != 0)
-+        return;
-+    th = CreateThread(NULL, 0, fb_thread, NULL, 0, NULL);
-+    if (th)
-+        CloseHandle(th);
-+    else
+         return;
+     th = CreateThread(NULL, 0, fb_thread, NULL, 0, NULL);
+     if (th)
+@@ -656,4 +4842,47 @@ void xbox_FramebufferWindowStart(void)
          InterlockedExchange(&s_fb_running, 0);
  }
  

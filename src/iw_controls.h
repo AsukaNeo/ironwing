@@ -7,4 +7,11 @@
  * in WinMain. */
 void iw_controls_init(void);
 
+/* For the controls on screen (iw_help.c): the card of the scheme in use,
+ * whether it is Modern, and whether Controls on screen is on. */
+struct FbControlsCard;
+const struct FbControlsCard *iw_controls_card(void);
+int iw_controls_modern(void);
+int iw_controls_onscreen(void);
+
 #endif

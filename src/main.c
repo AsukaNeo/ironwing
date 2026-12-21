@@ -1048,6 +1048,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         extern void iw_manual_init(void);   /* recomp_manual.c */
         iw_manual_init();
     }
+    {
+        /* The controls on screen (iw_help.c): reads guest memory, so only
+         * once it is mapped. */
+        extern void iw_help_init(void);
+        iw_help_init();
+    }
 
     /* Step 7: Call the recompiled entry point */
     printf("\nStarting game...\n");
