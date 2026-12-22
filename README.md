@@ -22,7 +22,7 @@
 <p align="center">
   <a href="https://github.com/AsukaNeo/ironwing/releases"><b>Download</b></a>
   &nbsp;·&nbsp; <a href="#getting-started">Getting started</a>
-  &nbsp;·&nbsp; <a href="#settings">Settings</a>
+  &nbsp;·&nbsp; <a href="#controls-and-settings">Settings</a>
   &nbsp;·&nbsp; <a href="#if-something-goes-wrong">Troubleshooting</a>
   &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
   &nbsp;·&nbsp; <a href="https://github.com/AsukaNeo/ironwing/issues">Report a bug</a>
@@ -104,73 +104,11 @@ can check your copy before downloading:
 To update, unzip the new version over the old one. Your saves and settings stay
 put.
 
-## Controls
+## Controls and settings
 
-Any Xbox-style controller works, and so do the DualShock 4 and DualSense. The
-game's three signature moves are on the stick clicks: push the left stick and
-click it for a **boost dash**, push the right stick and click it for a **quick
-turn**, click both for **GV Napalm**. LT jumps (again in the air for a rocket
-boost), RT fires, and the face buttons pick weapons.
+Any Xbox-style controller works, and so do the DualShock 4 and DualSense, with rumble. The keyboard works too. Mouse aim can be switched on in the menu; **F9** lets go of the mouse.
 
-**Modern** (the default) keeps all of that and adds:
-
-| Button | Does |
-|---|---|
-| LB | Boost dash, in the left stick's direction (forward when it's at rest) |
-| RB | Quick turn, toward the right stick (a turn-around when it's at rest) |
-| LB + RB | GV Napalm |
-| Back | Map |
-| D-pad down | Mission timer |
-
-**Original** is the game's own layout. Switch under Settings > Controls, where
-a drawn card shows the chosen layout.
-
-**Controls on screen:** in a mission the chosen layout's controls sit beside
-the picture when the window is wider than the 4:3 picture, or in a small card
-in its top-left corner when there's no room (widescreen, or a 4:3 window). The
-card hides while the game is paused. Turn it off under Settings > Controls.
-
-**Keyboard (Modern):** WASD move, arrow keys aim, Space jump, Right Ctrl fire,
-Shift boost dash, Q quick turn, F napalm, 1-4 weapons, Tab map, T timer, Enter
-or Esc pause, Backspace back. **Mouse aim** is off by default; switched on, the
-mouse aims, left click fires, right click is quick turn and the side button
-dashes. F9 lets go of the mouse.
-
-| Key | What it does |
-|---|---|
-| F10, or Back+Start | Settings menu |
-| Alt+Enter or F11 | Windowed or fullscreen |
-| F12 | Screenshot |
-
-## Settings
-
-Press **F10**, or **Back+Start** on the pad, at any time, or choose Settings on
-the title card:
-
-- **Fullscreen**, **VSync**, **Scale** (fit, integer or stretch) and the
-  **Filter** used to scale the picture to your window
-- **Renderer**: Vulkan (the default) or Direct3D 11 on the GPU, or the
-  console's way on the CPU
-- **Render resolution**: up to 8x the Xbox's (5120x3840)
-- **Anisotropic filtering** up to 16x, **Sharpening** (AMD FidelityFX CAS),
-  **Anti-aliasing** (SMAA or FXAA), **FSR 1** as the window filter, **HUD and
-  menu upscaling** (Super-xBR) and **Brightness**
-- **Frame generation** and an **FPS counter**
-- **Controls**: the scheme (Modern or Original), **Look up/down** (Standard,
-  the default, or the game's Flight), **Mouse aim**, **Controls on screen**
-  and the controls card
-- **Rumble**, an extra **stick dead zone** for worn sticks, and **square
-  stick**, which stretches a modern pad's diagonals to the corners the way the
-  original Xbox pad reached them
-- **PlayStation pads**: DualShock 4 and DualSense work directly, by USB or
-  Bluetooth, with rumble. Auto (the default) ignores them while an Xbox pad,
-  Steam Input or DS4Windows is connected, so one pad never counts twice. The
-  PS button opens the settings menu.
-- **Master volume**, for everything the game plays
-- **Take screenshot**, **Save settings**, **Exit to Windows**
-
-Settings that only take effect when the game starts offer a restart.
-Everything is saved to `ironwing.ini` next to the exe.
+Press **F10** (or **Back+Start** on a pad) at any time for the settings menu. Everything is there, including the controls for your pad or keyboard, and it's saved in `ironwing.ini` next to the game. **F11** switches between windowed and fullscreen, and **F12** takes a screenshot.
 
 ## If something goes wrong
 
