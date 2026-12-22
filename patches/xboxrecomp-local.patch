@@ -172,7 +172,7 @@ index a47ab74..08bda3d 100644
  -----------------------------------
  
 diff --git a/src/apu/apu_core.c b/src/apu/apu_core.c
-index e54497f..408c39a 100644
+index e54497f..5a10598 100644
 --- a/src/apu/apu_core.c
 +++ b/src/apu/apu_core.c
 @@ -25,6 +25,10 @@
@@ -390,7 +390,7 @@ index e54497f..408c39a 100644
      s_irq_next_ns = now + 5000000000ull;
  }
  
-@@ -1325,6 +1375,12 @@ static void *mcpx_apu_frame_thread(void *arg)
+@@ -1325,6 +1375,18 @@ static void *mcpx_apu_frame_thread(void *arg)
                          " pace waits may run late\n");
  #endif
      ApuFrameGap gap = { 0 };
@@ -399,11 +399,17 @@ index e54497f..408c39a 100644
 +     * tick each one oversleeps by up to a period and more, pace_step
 +     * restarts the late schedule, and the APU ran ~10 % slow. */
 +    timeBeginPeriod(1);
++    /* [ap7] Upstream #445: each VP frame is due every 0.67 ms. At normal
++     * priority that deadline slips when the game's own threads keep every
++     * core busy, and the audio clicks. */
++    if (!SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST))
++        fprintf(stderr, "[APU] frame thread: highest priority refused (%lu);"
++                        " audio may click under load\n", GetLastError());
 +#endif
      qemu_mutex_lock(&d->lock);
  
      while (!qatomic_read(&d->exiting)) {
-@@ -1463,6 +1519,9 @@ static void *mcpx_apu_frame_thread(void *arg)
+@@ -1463,6 +1525,9 @@ static void *mcpx_apu_frame_thread(void *arg)
      }
  
      qemu_mutex_unlock(&d->lock);
