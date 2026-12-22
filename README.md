@@ -3,13 +3,12 @@
 </p>
 
 <p align="center">
-  <b>A recompilation of <i>GunValkyrie</i> for the original Xbox, running natively on Windows.</b><br>
+  <b><i>GunValkyrie</i> for the original Xbox, recompiled to run natively on Windows.</b><br>
   You bring your own copy of the game.
 </p>
 
 <p align="center">
   <a href="https://github.com/AsukaNeo/ironwing/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AsukaNeo/ironwing?include_prereleases&label=download&color=37c8dc"></a>
-  <img alt="Version: 0.9 beta" src="https://img.shields.io/badge/version-0.9%20beta-orange">
   <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-blue">
   <img alt="Original: Xbox" src="https://img.shields.io/badge/original-Xbox-107C10">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
@@ -23,9 +22,9 @@
 <p align="center">
   <a href="https://github.com/AsukaNeo/ironwing/releases"><b>Download</b></a>
   &nbsp;·&nbsp; <a href="#getting-started">Getting started</a>
-  &nbsp;·&nbsp; <a href="#controls">Controls</a>
   &nbsp;·&nbsp; <a href="#settings">Settings</a>
   &nbsp;·&nbsp; <a href="#if-something-goes-wrong">Troubleshooting</a>
+  &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
   &nbsp;·&nbsp; <a href="https://github.com/AsukaNeo/ironwing/issues">Report a bug</a>
   &nbsp;·&nbsp; <a href="#more-ports">More ports</a>
   &nbsp;·&nbsp; <a href="https://ko-fi.com/asukaneo">Support on Ko-fi</a>
