@@ -218,6 +218,22 @@ void recomp_unimpl(const char *text, uint32_t va)
  * log or answer it here, as UC2 did for D3D's fence and the AC97 reset. */
 static void iw_spin_wait_hook(uint32_t va)
 {
+    /* D3D's KickOff flushes the write-back cache (0x100410 bit 16) and
+     * waits for the bit to clear. On the console that takes microseconds
+     * whatever the GPU is doing; here only the walker cleared it, between
+     * commands, so a long boost-blur pass held the game. Memory is coherent
+     * and the fence comes from the semaphore ([fs1], after execution), so
+     * answering at once is safe. IW_KICK_ACK=0 leaves it to the walker. */
+    if (va == 0x0019DD4Au) {
+        static int on = -1;
+        extern void xbox_Nv2aAckKick(void);
+        if (on < 0)
+            on = !(getenv("IW_KICK_ACK") && getenv("IW_KICK_ACK")[0] == '0');
+        if (on) {
+            xbox_Nv2aAckKick();
+            return;
+        }
+    }
     static __declspec(thread) uint64_t n;
     static __declspec(thread) uint32_t last_va;
 
@@ -233,6 +249,32 @@ static void iw_spin_wait_hook(uint32_t va)
             va, (unsigned long long)n, GetCurrentThreadId(), g_eax, g_ecx,
             g_edx, g_esi, g_edi);
     fflush(stderr);
+}
+
+/* CRI SJ's default error callback (0x00141950, "SJ Ver.6.02") is `jmp $`;
+ * sub_00141DE0 puts it in every ring buffer it makes (+0x28, its argument at
+ * +0x2C). CRI's server thread called it in an attract-demo run and spun with
+ * the guest CPU from then on: the game crawled at 0-4 fps (2026-12-22, stall
+ * report: thread in 0x141950 from sub_0014AED0). Murakumo's CRI froze the
+ * same way (kusanagi fdc46a1). Log the error and return instead, as a
+ * callback that reports does; IW_CRI_TRAP=1 restores the spin. */
+void sub_00141950(void)
+{
+    static volatile LONG n;
+    uint32_t sp = g_esp, i;
+    if (InterlockedIncrement(&n) <= 8) {
+        fprintf(stderr, "[IW] CRI SJ error: arg %08X code %08X %08X tid %lu ret %08X\n  stack:",
+                MEM32(sp + 4), MEM32(sp + 8), MEM32(sp + 12), GetCurrentThreadId(), MEM32(sp));
+        for (i = 4; i < 0x180; i += 4) {
+            uint32_t v = MEM32(sp + i);
+            if (v >= 0x00011000u && v < 0x001A0000u) fprintf(stderr, " %08X", v);
+        }
+        fprintf(stderr, "\n");
+        fflush(stderr);
+    }
+    if (getenv("IW_CRI_TRAP") && getenv("IW_CRI_TRAP")[0] == '1')
+        for (;;) Sleep(1000);
+    g_esp += 4;
 }
 
 /* Called from main.c just before the lifted entry point. */

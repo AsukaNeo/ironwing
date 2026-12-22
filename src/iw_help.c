@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "fb_game.h"                /* xboxrecomp src/video: FbControlsCard */
@@ -230,6 +231,34 @@ static void paint_corner(HDC dc, uint32_t *bits, int w, int h, int px0, int py0,
     seal_alpha(bits, w, h, &box, 0xB8);
 }
 
+/* Whether the mission is playing, held steady. 0x229744 also drops to 0 for
+ * a moment during play (radio calls, scene changes: the user saw the corner
+ * card "popping on and off", 2026-12-22; drops of 0.75-3 s came 25 times in
+ * 16 minutes of play with no pause), so the card only hides once the
+ * flag has read 0 for IW_HIDE_MS, and shows again at once. IW_HELP_TRACE=1
+ * prints each change of the raw flag. */
+#define IW_HIDE_MS 3000
+static int mission_running(void)
+{
+    static int last_raw = -1, trace = -1;
+    static DWORD zero_since;
+    int raw = guest_u32(IW_RUNNING) != 0;
+    DWORD now = GetTickCount();
+
+    if (trace < 0)
+        trace = getenv("IW_HELP_TRACE") && *getenv("IW_HELP_TRACE") != '0';
+    if (trace && raw != last_raw)
+        fprintf(stderr, "[HELP] running flag %d at %lu ms\n", raw, (unsigned long)now);
+    last_raw = raw;
+    if (raw) {
+        zero_since = 0;
+        return 1;
+    }
+    if (!zero_since)
+        zero_since = now ? now : 1;
+    return now - zero_since < IW_HIDE_MS;
+}
+
 static int layer(HDC dc, uint32_t *bits, int w, int h)
 {
     static int last_mode = -1, last_w, last_h, last_px, last_pw;
@@ -241,7 +270,7 @@ static int layer(HDC dc, uint32_t *bits, int w, int h)
     if (card && iw_controls_onscreen() && guest_u32(IW_GAME_MODE) == IW_MODE_MISSION) {
         if (px >= 150 && px * 100 >= w * 7)
             mode = 1;                       /* beside the picture */
-        else if (guest_u32(IW_RUNNING) != 0)
+        else if (mission_running())
             mode = 2;                       /* in its corner, not over the pause menu */
     }
     if (!mode) {
