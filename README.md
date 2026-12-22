@@ -26,7 +26,7 @@
   &nbsp;·&nbsp; <a href="#if-something-goes-wrong">Troubleshooting</a>
   &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
   &nbsp;·&nbsp; <a href="https://github.com/AsukaNeo/ironwing/issues">Report a bug</a>
-  &nbsp;·&nbsp; <a href="#more-ports">More ports</a>
+  &nbsp;·&nbsp; <a href="#more-from-me">More from me</a>
   &nbsp;·&nbsp; <a href="https://ko-fi.com/asukaneo">Support on Ko-fi</a>
 </p>
 
@@ -49,26 +49,23 @@ top. Nothing from the game is included here.
 
 ## What you get
 
-| | Xbox | IronWing |
-|---|---|---|
-| Resolution | 640x480 | Up to 5120x3840 |
-| Frame rate | Up to 60 | Up to 60, plus optional frame generation |
-| Image options | None | Anisotropic filtering, sharpening, SMAA or FXAA, AMD FSR 1 upscaling, HUD upscaling |
-| Display | Your TV | Windowed or fullscreen |
-| Controls | Stick clicks for boost, quick turn and napalm | The original layout, or a modern one with those moves on the shoulder buttons; keyboard and optional mouse aim |
-| Saves | The console's hard drive | A `saves` folder next to the exe |
+The missions play, with music, speech and sound effects, at up to 60 fps.
 
-## Status
+### Enhancements
 
-- ✅ The title screens, the stage menu and the missions, with music, speech and sound effects
-- ✅ GPU renderer (Vulkan, or Direct3D 11 from the settings) with the game's lighting, bump-mapped water and boost blur, up to 8x the Xbox's resolution
-- ✅ Original and Modern control schemes, the keyboard, optional mouse aim, a look up/down option (the game only aims like a flight stick), and the controls on screen during a mission
-- ✅ A title screen and a settings menu (also over the game on F10) shared by every AsukaNeo port, with prompts for Xbox and PlayStation pads or the keyboard
-- 🚧 **Freezes:** the game can stop now and then, most often while loading or after a long session. This is the main thing to fix before 1.0
-- 🚧 Saving hasn't been tested much yet: keep a copy of the `saves` folder
+- Up to 5120x3840 instead of 640x480, with the game's lighting, water and boost blur
+- Optional frame generation
+- Anisotropic filtering, sharpening, SMAA or FXAA, AMD FSR 1 and HUD upscaling
+- Windowed or fullscreen
+- The original controls, or a modern layout with boost, quick turn and napalm on the shoulder buttons
+- The keyboard, optional mouse aim, and a look up/down option
+- Saves in a `saves` folder next to the exe
 
-It has only been tested on an NVIDIA GeForce RTX 5080. Reports from other
-graphics cards are very welcome.
+### In progress and known issues
+
+- **Freezes:** the game can stop now and then, most often while loading or after a long session. This is the main thing to fix before 1.0
+- Saving hasn't been tested much yet: keep a copy of the `saves` folder
+- It has only been tested on an NVIDIA GeForce RTX 5080. Reports from other graphics cards are very welcome.
 
 ## Getting started
 
@@ -164,24 +161,11 @@ read a stall report (`stall.py`). Release zips come from
 `tools/make_release.py`, which builds with `IW_RELEASE=ON` and checks that no
 piece of the game's program is inside the exe.
 
-## More ports
+## More from me
 
-The other Xbox games I've recompiled to run natively on Windows. Each one
-needs your own copy of the game.
-
-| Port | Plays |
-|---|---|
-| [Exonerated](https://github.com/AsukaNeo/Exonerated) | *Deathrow* |
-| [Aggro Royale](https://github.com/AsukaNeo/aggro-royale) | *Aggressive Inline* |
-| [AgesGT Offline](https://github.com/AsukaNeo/agesgt-offline) | *Sega GT Online* |
-| [Famous Biker 2](https://github.com/AsukaNeo/famous-biker-2) | *Dave Mirra Freestyle BMX 2* |
-| [BMX After Dark](https://github.com/AsukaNeo/bmx-after-dark) | *BMX XXX* |
-| [Titanium Legion](https://github.com/AsukaNeo/titanium-legion) | *Steel Battalion* (alpha in progress: the first mission plays) |
-| [Swords to a Gunfight 2](https://github.com/AsukaNeo/swordstoagunfight2) | *Unreal Championship 2* (beta) |
-
-All of them, new ones included, are listed at
-[github.com/AsukaNeo](https://github.com/AsukaNeo). In the game,
-**Settings > About** has the same links.
+All of my other ports are listed on my [GitHub page](https://github.com/AsukaNeo).
+If you'd like to support them, you can buy me a coffee on
+[Ko-fi](https://ko-fi.com/asukaneo).
 
 ## Credits
 
@@ -197,11 +181,6 @@ All of them, new ones included, are listed at
   this one follows
 
 Licences and details for all of these are in [NOTICE](NOTICE).
-
-## Support
-
-If you'd like to support this and the other ports, you can buy me a coffee on
-[Ko-fi](https://ko-fi.com/asukaneo).
 
 ## AI assistance
 
