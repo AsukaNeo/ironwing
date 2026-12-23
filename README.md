@@ -31,9 +31,8 @@
 
 ## About
 
-*GunValkyrie* (2002) is Smilebit's steampunk shooter for the original Xbox:
-Kelly and Saburouta fly jet-pack suits through a planet overrun by insects,
-boosting, quick-turning and gunning their way to a high score. **IronWing**
+*GunValkyrie* (2002) is Smilebit's Xbox exclusive run and gun SciFi shooter.
+Underrated at the time and an unlikely current day port, **IronWing**
 turns the game's own Xbox code into C and compiles it for a modern PC, so it
 runs natively, no emulator, with higher resolutions and modern controls on
 top. Nothing from the game is included here.
@@ -41,6 +40,9 @@ top. Nothing from the game is included here.
 ## What you get
 
 The missions play, with music, speech and sound effects, at up to 60 fps.
+Modern Control Option makes the game a little easier to play, mapping the
+unusual decision to use L3 and R3 as frequently used buttons back onto
+modern day bumpers, as well as un-inverting the controls by default.
 
 ### Enhancements
 
