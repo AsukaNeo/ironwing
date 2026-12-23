@@ -277,6 +277,57 @@ void sub_00141950(void)
     g_esp += 4;
 }
 
+/* DirectSound's wait for a stopping voice (CMcpxVoiceClient, ecx = voice):
+ *
+ *   while ((voice->flags & 1) && (voice->flags & 0x8000)) ;
+ *
+ * The stop (0x194510) sets 0x8000 at raised IRQL; the timer DPC
+ * (sub_0019312D -> sub_00192C37) walks the mixbin voice lists, and the
+ * voice's own callback unlinks it and clears 0x8000. On the console the
+ * waiting thread cannot run again until that whole DPC has finished. Here
+ * it runs alongside, so it saw the flag clear while the DPC was still
+ * between the callback and `mov edi, [edi]`, went on to free or reuse the
+ * voice, and the DPC followed a link through the dead voice: it looped on
+ * it for ever (thousands of "R6025 pure virtual function call", every
+ * vblank stopped) and then faulted reading MMIO garbage (0xFE0001C0,
+ * fh4_mis, 2026-12-23; the same DPC spin froze a run on 2026-12-14).
+ *
+ * So after the flag clears, take and drop DISPATCH_LEVEL: with GDLOCK on
+ * (main.c) that waits for the running DPC to let go of the dispatch lock,
+ * which is the guarantee the console gave for free. IW_DS_WAIT=0 restores
+ * the bare spin. */
+void sub_00193DEE(void)
+{
+    static int on = -1;
+    uint32_t v = g_ecx;
+    if (on < 0) { const char *e = getenv("IW_DS_WAIT"); on = !(e && e[0] == '0'); }
+    if (MEM16(v + 0x12) & 1) {
+        while (MEM16(v + 0x12) & 0x8000)
+            SwitchToThread();
+        if (on) {
+            extern unsigned char __fastcall xbox_KfRaiseIrql(unsigned char);
+            extern void __fastcall xbox_KfLowerIrql(unsigned char);
+            static int trace = -1;
+            static volatile LONG calls, blocked;
+            LARGE_INTEGER t0, t1, f;
+            unsigned char old;
+            if (trace < 0) { const char *e = getenv("IW_DS_TRACE"); trace = e && e[0] == '1'; }
+            if (trace) QueryPerformanceCounter(&t0);
+            old = xbox_KfRaiseIrql(2);   /* DISPATCH_LEVEL */
+            xbox_KfLowerIrql(old);
+            if (trace) {
+                LONG c = InterlockedIncrement(&calls), b;
+                QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&f);
+                b = (t1.QuadPart - t0.QuadPart) * 1000000 / f.QuadPart > 20
+                    ? InterlockedIncrement(&blocked) : blocked;
+                if (c % 200 == 0)
+                    fprintf(stderr, "[IW] voice stop waits %ld, %ld blocked on a running DPC\n", c, b);
+            }
+        }
+    }
+    g_esp += 4;   /* ret */
+}
+
 /* Called from main.c just before the lifted entry point. */
 void iw_manual_init(void)
 {

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.0 (2026-12-23)
+
+The first full release.
+
+- Fixed a freeze and crash in long sessions: when a sound stopped at just the
+  wrong moment, the game's sound engine could lock up, stopping the picture,
+  and later close the game.
+- The first start hitches less: the Vulkan pipelines the game needs come with
+  the download and are built in the background from the start.
+- Vulkan builds new effects' pipelines on worker threads, so they stutter
+  less the first time they appear.
+
 ## 0.9.2-beta (2026-12-23)
 
 - Smoother in heavy scenes, boosts and gunfire: a frame that's only a few

@@ -29,14 +29,6 @@
   &nbsp;·&nbsp; <a href="https://ko-fi.com/asukaneo">Support on Ko-fi</a>
 </p>
 
-> [!WARNING]
-> **Beta (0.9).** The missions play, with music, speech and sound effects, at up to
-> 60 fps. **The main problem left before 1.0 is freezing:** now and then the
-> game can freeze or close, most often during loading or in long sessions.
-> Save often, and if it happens to you, please
-> [open an issue](https://github.com/AsukaNeo/ironwing/issues) with
-> `xbox_kernel.log` attached.
-
 ## About
 
 *GunValkyrie* (2002) is Smilebit's steampunk shooter for the original Xbox:
@@ -60,10 +52,8 @@ The missions play, with music, speech and sound effects, at up to 60 fps.
 - The keyboard, optional mouse aim, and a look up/down option
 - Saves in a `saves` folder next to the exe
 
-### In progress and known issues
+### Known issues
 
-- **Freezes:** the game can stop now and then, most often while loading or after a long session. This is the main thing to fix before 1.0
-- Saving hasn't been tested much yet: keep a copy of the `saves` folder
 - It has only been tested on an NVIDIA GeForce RTX 5080. Reports from other graphics cards are very welcome.
 
 ## Getting started
@@ -108,12 +98,13 @@ Press **F10** (or **Back+Start** on a pad) at any time for the settings menu. Ev
 
 ## If something goes wrong
 
-**It froze or closed.** That's the main known problem in this beta. Please
-open an [issue](https://github.com/AsukaNeo/ironwing/issues) saying where it
-happened (which stage, loading or playing, how long you'd been playing) and
-attach `xbox_kernel.log` and, if there is one, `ironwing_stall.txt`, both next
-to `ironwing.exe`. Each start replaces the log, so grab it before you run the
-game again. Please don't attach game files.
+**It froze or closed.** Please open an
+[issue](https://github.com/AsukaNeo/ironwing/issues) saying where it happened
+(which stage, loading or playing, how long you'd been playing) and attach
+`xbox_kernel.log` and, if there is one, `ironwing_stall.txt`, both next to
+`ironwing.exe`. The last 20 plays' logs are kept in the `logs` folder
+(`xbox_kernel.1.log` is the one before this start). Please don't attach game
+files.
 
 **Windows or my antivirus warns about the exe.** The exe isn't code signed, so
 SmartScreen may say it's from an unknown publisher (More info → Run anyway).
