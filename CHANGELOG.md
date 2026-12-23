@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.2-beta (2026-12-23)
+
+- Smoother in heavy scenes, boosts and gunfire: a frame that's only a few
+  milliseconds late now shows at once, instead of being held for a whole
+  extra frame (up to a fifth of the frames in busy scenes were).
+- The game no longer burns a CPU core waiting on the GPU, which helps when
+  other programs are busy.
+- Known: freezes or crashes can still happen now and then. Please report
+  any you hit.
+
 ## 0.9.1-beta (2026-12-23)
 
 - Boosting no longer drags the frame rate down, even with other programs

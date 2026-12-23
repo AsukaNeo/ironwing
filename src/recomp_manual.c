@@ -224,7 +224,7 @@ static void iw_spin_wait_hook(uint32_t va)
      * commands, so a long boost-blur pass held the game. Memory is coherent
      * and the fence comes from the semaphore ([fs1], after execution), so
      * answering at once is safe. IW_KICK_ACK=0 leaves it to the walker. */
-    if (va == 0x0019DD4Au) {
+    if (va == 0x0019DD4Au || va == 0x0019DCBAu) {
         static int on = -1;
         extern void xbox_Nv2aAckKick(void);
         if (on < 0)

@@ -146,6 +146,10 @@ static void iw_default_env(void)
         { "RECOMP_KEYBOARD",        "1" },
         { "RECOMP_PB_EXEC",         "1" },   /* the NV2A executor draws */
         { "RECOMP_FB_WINDOW",       "1" },
+        /* A frame that misses its vblank by under 4 ms flips at once
+         * ([lf1]) rather than a whole vblank later: in heavy scenes up to a
+         * fifth of the frames missed by a hair and showed for 33 ms. */
+        { "RECOMP_LATE_FLIP_MS",    "4" },
         { "RECOMP_PRESENT_ON_CLEAR","1" },
         /* Address space above RAM, tracked page by page (UC2's allocator
          * needed it; harmless here, and VirtualQuery answers truthfully). */
