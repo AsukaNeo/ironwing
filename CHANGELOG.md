@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.1-beta (2026-12-23)
+
+- Boosting no longer drags the frame rate down, even with other programs
+  busy on the PC.
+- Fixed a freeze where the game slowed to a crawl and never recovered
+  (CRI's sound streaming hitting an error).
+- The controls appear on screen during a mission (Settings > Controls >
+  Controls on screen), and the corner card no longer flickers on and off.
+- Sound keeps up better when the PC is busy.
+- The screen stays awake while you play, and the last 20 play logs are kept.
+- Known: freezes may still happen now and then. Please report any you hit.
+
 ## 0.9.0-beta (2026-12-15)
 
 The first public build.
