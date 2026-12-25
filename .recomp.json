@@ -15,7 +15,7 @@
   ],
   "toolchain": "Xboxrecomp",
   "started": "2026-11-29",
-  "notes": "Beta (0.9). The missions play with music, speech and sound effects on a Vulkan renderer (Direct3D 11 optional), up to 8x the Xbox resolution, with SMAA, FSR 1 and HUD upscaling. Modern and Original control schemes, keyboard, optional mouse aim. Needs your own North American copy. Known: the game can still freeze or close now and then, the main problem before 1.0.",
+  "notes": "Version 1.0. The missions play with music, speech and sound effects on a Vulkan renderer (Direct3D 11 optional), up to 8x the Xbox resolution, with SMAA, FSR 1 and HUD upscaling. Modern and Original control schemes, keyboard, optional mouse aim. Needs your own North American copy. Known: the game can still freeze or close now and then, the main problem before 1.0.",
   "approach": "Static recompilation of the XBE to C with xboxrecomp; NV2A pushbuffers drawn by a Vulkan back end (Direct3D 11 optional), with fixed-function lighting, bump-mapped water and the boost blur composite on the GPU",
   "maintainers": [
     {
