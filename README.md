@@ -96,7 +96,7 @@ put.
 
 Any Xbox-style controller works, and so do the DualShock 4 and DualSense, with rumble. The keyboard works too. Mouse aim can be switched on in the menu; **F9** lets go of the mouse.
 
-Press **F10** (or **Back+Start** on a pad) at any time for the settings menu. Everything is there, including the controls for your pad or keyboard, and it's saved in `ironwing.ini` next to the game. **F11** switches between windowed and fullscreen, and **F12** takes a screenshot.
+Press **F10** (or **Back+Start** on a pad) at any time. It opens on a card of the controls; A or Enter goes on to the settings. Everything is there, including the controls for your pad or keyboard, and it's saved in `ironwing.ini` next to the game. **F11** switches between windowed and fullscreen, and **F12** takes a screenshot.
 
 ## If something goes wrong
 

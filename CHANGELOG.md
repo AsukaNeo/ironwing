@@ -7,6 +7,8 @@
   to Windows. The settings tabs run across the top, so LB and RB move left and
   right along them. The text fits itself to the window, and the settings are
   regrouped.
+- **F10 opens on the controls card**, as a quick reference. A or Enter goes on
+  to the settings; B, Esc or F10 closes it.
 - Changes made in game are saved when you close the menu.
 - Fixed the title card being skipped when Enter or A was still held from
   starting the game, and keys pressed quickly in the menus getting lost.
