@@ -295,37 +295,116 @@ void sub_00141950(void)
  * So after the flag clears, take and drop DISPATCH_LEVEL: with GDLOCK on
  * (main.c) that waits for the running DPC to let go of the dispatch lock,
  * which is the guarantee the console gave for free. IW_DS_WAIT=0 restores
- * the bare spin. */
+ * the bare spin.
+ *
+ * That holds with the flags already clear, too: a voice that ends by itself
+ * has both cleared inside the DPC's callback, so a stop that came just then
+ * skipped the wait and freed the voice under the DPC all the same (same
+ * R6025 loop and 0xFE0001C0 fault, on the briefing screen, 2026-12-30). */
 void sub_00193DEE(void)
 {
     static int on = -1;
     uint32_t v = g_ecx;
     if (on < 0) { const char *e = getenv("IW_DS_WAIT"); on = !(e && e[0] == '0'); }
-    if (MEM16(v + 0x12) & 1) {
+    if (MEM16(v + 0x12) & 1)
         while (MEM16(v + 0x12) & 0x8000)
             SwitchToThread();
-        if (on) {
-            extern unsigned char __fastcall xbox_KfRaiseIrql(unsigned char);
-            extern void __fastcall xbox_KfLowerIrql(unsigned char);
-            static int trace = -1;
-            static volatile LONG calls, blocked;
-            LARGE_INTEGER t0, t1, f;
-            unsigned char old;
-            if (trace < 0) { const char *e = getenv("IW_DS_TRACE"); trace = e && e[0] == '1'; }
-            if (trace) QueryPerformanceCounter(&t0);
-            old = xbox_KfRaiseIrql(2);   /* DISPATCH_LEVEL */
-            xbox_KfLowerIrql(old);
-            if (trace) {
-                LONG c = InterlockedIncrement(&calls), b;
-                QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&f);
-                b = (t1.QuadPart - t0.QuadPart) * 1000000 / f.QuadPart > 20
-                    ? InterlockedIncrement(&blocked) : blocked;
-                if (c % 200 == 0)
-                    fprintf(stderr, "[IW] voice stop waits %ld, %ld blocked on a running DPC\n", c, b);
-            }
+    if (on) {
+        extern unsigned char __fastcall xbox_KfRaiseIrql(unsigned char);
+        extern void __fastcall xbox_KfLowerIrql(unsigned char);
+        static int trace = -1;
+        static volatile LONG calls, blocked;
+        LARGE_INTEGER t0, t1, f;
+        unsigned char old;
+        if (trace < 0) { const char *e = getenv("IW_DS_TRACE"); trace = e && e[0] == '1'; }
+        if (trace) QueryPerformanceCounter(&t0);
+        old = xbox_KfRaiseIrql(2);   /* DISPATCH_LEVEL */
+        xbox_KfLowerIrql(old);
+        if (trace) {
+            LONG c = InterlockedIncrement(&calls), b;
+            QueryPerformanceCounter(&t1); QueryPerformanceFrequency(&f);
+            b = (t1.QuadPart - t0.QuadPart) * 1000000 / f.QuadPart > 20
+                ? InterlockedIncrement(&blocked) : blocked;
+            if (c % 200 == 0)
+                fprintf(stderr, "[IW] voice stop waits %ld, %ld blocked on a running DPC\n", c, b);
         }
     }
     g_esp += 4;   /* ret */
+}
+
+/* CRI's lock (enter 0x00140120, leave 0x00140160) and its server pass
+ * (0x00145B70, which moves the streams and the 16 voices at 0x2808A0 along).
+ * The lock is only a count, a raise to priority 15 and the resume of an idle
+ * counter at priority 2: on the console that keeps the server (priority 1)
+ * off the CPU until the leave, even while the holder is blocked, and the
+ * main thread (0) never runs in the middle of a pass. Here two things broke
+ * that. A thread hands the guest CPU over at a kernel call once its 4 ms are
+ * up, whatever the priorities; and a server that starved for 50 ms behind
+ * the counter was let in while the main thread, holding the lock, waited
+ * with a voice half made. The game closed on a divide by zero (the voice's
+ * sample rate) or a read through its null sound object: 2 of 9 runs through
+ * the menus, 2026-12-30.
+ *
+ * So both keep the guest CPU until they are done ([ny1]), and a pass that
+ * finds another thread in the lock leaves that round out, as CRI itself does
+ * for a pass already under way. After 100 rounds in a row it goes ahead.
+ * IW_CRI_NOYIELD=0 turns both off. */
+extern void sub_00140120_gen(void);
+extern void sub_00140160_gen(void);
+extern void sub_00145B70_gen(void);
+extern int xbox_KernelNoYield(int on);
+static __declspec(thread) int t_cri_depth, t_cri_locks;
+static volatile LONG s_cri_lockers;     /* threads inside the lock */
+
+static int cri_on(void)
+{
+    static int on = -1;
+    if (on < 0) { const char *e = getenv("IW_CRI_NOYIELD"); on = !(e && e[0] == '0'); }
+    return on;
+}
+
+static void cri_hold(void)
+{
+    if (t_cri_depth++ == 0 && cri_on())
+        xbox_KernelNoYield(1);
+}
+
+static void cri_let_go(void)
+{
+    if (t_cri_depth > 0 && --t_cri_depth == 0)
+        xbox_KernelNoYield(0);
+}
+
+void sub_00140120(void)
+{
+    cri_hold();
+    if (t_cri_locks++ == 0) InterlockedIncrement(&s_cri_lockers);
+    sub_00140120_gen();
+}
+
+void sub_00140160(void)
+{
+    sub_00140160_gen();
+    if (t_cri_locks > 0 && --t_cri_locks == 0) InterlockedDecrement(&s_cri_lockers);
+    cri_let_go();
+}
+
+void sub_00145B70(void)
+{
+    static volatile LONG in_a_row, told;
+    if (cri_on() && s_cri_lockers > (t_cri_locks > 0)
+        && InterlockedIncrement(&in_a_row) <= 100) {
+        LONG n = InterlockedIncrement(&told);
+        if (n <= 5 || n % 500 == 0)
+            fprintf(stderr, "[IW] CRI pass left out: another thread has its lock (%ld so far)\n", n);
+        g_eax = 0;
+        g_esp += 4;   /* ret */
+        return;
+    }
+    InterlockedExchange(&in_a_row, 0);
+    cri_hold();
+    sub_00145B70_gen();
+    cri_let_go();
 }
 
 /* Called from main.c just before the lifted entry point. */

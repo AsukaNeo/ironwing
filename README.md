@@ -89,7 +89,8 @@ can check your copy before downloading:
    game files is used where it is.
 3. You'll land on the title card: choose Play.
 
-To update, unzip the new version over the old one. Your saves and settings stay
+To update, use the Update button on the title card when a new release is out,
+or unzip the new version over the old one. Your saves and settings stay
 put.
 
 ## Controls and settings

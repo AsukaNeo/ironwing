@@ -286,7 +286,8 @@ static void onscreen_set(int v) { s_onscreen = v != 0; }
 static const FbGameChoice s_onscreen_choice = {
     "Controls on screen", "Layout",
     "In a mission, the controls in use beside the picture when the window leaves room "
-    "either side of it, or a small card in its top-left corner when it doesn't.",
+    "either side of it, or a small card in its top-left corner for the first 20 seconds "
+    "when it doesn't.",
     "input", "onscreen", "IW_ONSCREEN",
     2, s_onoff, s_onoff_ini, 1, onscreen_get, onscreen_set
 };

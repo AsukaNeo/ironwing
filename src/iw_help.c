@@ -2,7 +2,8 @@
  * The controls on screen: in a mission, the controls of the scheme in use
  * (iw_controls.c's reference card) beside the picture when the window leaves
  * bars either side of it (a 4:3 picture in a wider window), else a small
- * card in the picture's top-left corner, hidden while the game is paused.
+ * card in the picture's top-left corner, shown once at the start of each
+ * mission (see corner_card_wanted).
  * Settings > Controls > Controls on screen ([input] onscreen) turns it off.
  *
  * Painted with GDI into the window's layer (g_xbox_fb_layer_hook,
@@ -27,10 +28,13 @@ ptrdiff_t xbox_GetMemoryOffset(void);
 extern int (*g_xbox_fb_layer_hook)(HDC dc, uint32_t *bits, int w, int h);
 
 /* The game's state, found by comparing memory snapshots (2026-12-21):
- * 0x26654C is 0 on the title and in the attract demos, 3 in the lab's menus
- * and the briefing, and 2 in a mission (paused too). 0x229744 is 0 while a
- * mission is held (the pause menu; the tutorial radio too, it seems), 1
- * while it plays. */
+ * 0x26654C is 0 on the title and in the attract demos and 2 in a mission
+ * (paused too). It is not a clean mode, though (2026-12-30): on transition
+ * screens it counts down (14, 13, ... 0, even -4), passing 2 for up to 2 s,
+ * and after Return to Briefing it stays 2 in the lab; it leaves 2 for
+ * several seconds while a stage loads. 0x229744 is 0 while a mission is
+ * held (the pause menu, the tutorial radio, radio calls), 1 while it plays,
+ * and flashes 1 for a frame at a time in a stage's opening flyover. */
 #define IW_GAME_MODE     0x0026654Cu
 #define IW_MODE_MISSION  2
 #define IW_RUNNING       0x00229744u
@@ -231,32 +235,71 @@ static void paint_corner(HDC dc, uint32_t *bits, int w, int h, int px0, int py0,
     seal_alpha(bits, w, h, &box, 0xB8);
 }
 
-/* Whether the mission is playing, held steady. 0x229744 also drops to 0 for
- * a moment during play (radio calls, scene changes: the user saw the corner
- * card "popping on and off", 2026-12-22; drops of 0.75-3 s came 25 times in
- * 16 minutes of play with no pause), so the card only hides once the
- * flag has read 0 for IW_HIDE_MS, and shows again at once. IW_HELP_TRACE=1
- * prints each change of the raw flag. */
-#define IW_HIDE_MS 3000
-static int mission_running(void)
+/* The corner card shows once per mission: from the first moment the mission
+ * plays (0x229744 = 1, so not over the briefing or a load), steadily for
+ * IW_SHOW_MS, then it stays away until the next mission. It used to follow
+ * the flag, which also drops to 0 for radio calls and the tutorial messages
+ * ("Use the Left Thumbstick to move" holds it longer than any grace), so the
+ * card kept going and coming back (reported 2026-12-22 and again
+ * 2026-12-30). Once up it ignores the flag: one appearance, one
+ * disappearance. IW_HELP_SECS sets the time (0 = the whole mission).
+ * IW_HELP_TRACE=1 prints each change of the flag. */
+#define IW_SHOW_MS_DEFAULT 20000
+static DWORD s_card_since;          /* when this mission's card went up, 0 = not yet */
+static int s_card_done;             /* and it has been taken down */
+static DWORD s_out_since;           /* when the game left mission mode, 0 = in one */
+static DWORD s_run_since;           /* when the flag last turned 1 */
+static DWORD s_mission_since;       /* when the game mode last turned 2, 0 = not in it */
+
+static void card_new_mission(void)
+{
+    if ((s_card_since || s_card_done) && getenv("IW_HELP_TRACE") && *getenv("IW_HELP_TRACE") != '0')
+        fprintf(stderr, "[HELP] new mission: card due again at %lu ms\n", (unsigned long)GetTickCount());
+    s_card_since = 0;
+    s_card_done = 0;
+}
+
+static int corner_card_wanted(void)
 {
     static int last_raw = -1, trace = -1;
-    static DWORD zero_since;
+    static long show_ms = -1;
     int raw = guest_u32(IW_RUNNING) != 0;
     DWORD now = GetTickCount();
 
     if (trace < 0)
         trace = getenv("IW_HELP_TRACE") && *getenv("IW_HELP_TRACE") != '0';
-    if (trace && raw != last_raw)
-        fprintf(stderr, "[HELP] running flag %d at %lu ms\n", raw, (unsigned long)now);
-    last_raw = raw;
-    if (raw) {
-        zero_since = 0;
-        return 1;
+    if (show_ms < 0) {
+        const char *e = getenv("IW_HELP_SECS");
+        show_ms = e && *e ? atol(e) * 1000 : IW_SHOW_MS_DEFAULT;
+        if (show_ms < 0) show_ms = 0;
     }
-    if (!zero_since)
-        zero_since = now ? now : 1;
-    return now - zero_since < IW_HIDE_MS;
+    if (trace && raw != last_raw)
+        fprintf(stderr, "[HELP] running flag %d at %lu ms (card %s)\n", raw, (unsigned long)now,
+                s_card_done ? "done" : s_card_since ? "up" : "due");
+    if (raw && last_raw != 1)
+        s_run_since = now ? now : 1;
+    last_raw = raw;
+    if (s_card_done)
+        return 0;
+    if (!s_card_since) {
+        /* Up only once a mission has settled: the game mode reads 2 for
+         * 3 s and the flag 1 for a second. The mode word counts through 2
+         * for up to 2 s at a time on transition screens (14, 13, ... 0, -4),
+         * and in the stage's opening flyover the flag flashes 1 for a frame
+         * at a time; either started the card early (seen 2026-12-30). */
+        if (!raw || now - s_run_since < 1000 || !s_mission_since || now - s_mission_since < 3000)
+            return 0;
+        s_card_since = now ? now : 1;
+        if (trace)
+            fprintf(stderr, "[HELP] card up at %lu ms\n", (unsigned long)now);
+    }
+    if (show_ms && now - s_card_since >= (DWORD)show_ms) {
+        s_card_done = 1;
+        if (trace)
+            fprintf(stderr, "[HELP] card down at %lu ms\n", (unsigned long)now);
+        return 0;
+    }
+    return 1;
 }
 
 static int layer(HDC dc, uint32_t *bits, int w, int h)
@@ -267,11 +310,36 @@ static int layer(HDC dc, uint32_t *bits, int w, int h)
     int px, py, pw, ph, mode = 0;
 
     xbox_FramebufferPictureRect(w, h, &px, &py, &pw, &ph);
-    if (card && iw_controls_onscreen() && guest_u32(IW_GAME_MODE) == IW_MODE_MISSION) {
-        if (px >= 150 && px * 100 >= w * 7)
-            mode = 1;                       /* beside the picture */
-        else if (mission_running())
-            mode = 2;                       /* in its corner, not over the pause menu */
+    static int trace = -1;
+    if (trace < 0)
+        trace = getenv("IW_HELP_TRACE") && *getenv("IW_HELP_TRACE") != '0';
+    if (trace) {
+        static uint32_t last_gm = 0xFFFFFFFFu;
+        uint32_t gm = guest_u32(IW_GAME_MODE);
+        if (gm != last_gm)
+            fprintf(stderr, "[HELP] game mode %u at %lu ms\n", gm, (unsigned long)GetTickCount());
+        last_gm = gm;
+    }
+    if (guest_u32(IW_GAME_MODE) != IW_MODE_MISSION) {
+        /* A new mission only after 5 s out of one, so a blink of the mode
+         * (a scene change) doesn't bring the card back. */
+        DWORD now = GetTickCount();
+        s_mission_since = 0;
+        if (!s_out_since)
+            s_out_since = now ? now : 1;
+        if (now - s_out_since >= 5000)
+            card_new_mission();
+    } else {
+        DWORD now = GetTickCount();
+        if (!s_mission_since)
+            s_mission_since = now ? now : 1;
+        s_out_since = 0;
+        if (card && iw_controls_onscreen()) {
+            if (px >= 150 && px * 100 >= w * 7)
+                mode = 1;                   /* beside the picture */
+            else if (corner_card_wanted())
+                mode = 2;                   /* in its corner, once per mission */
+        }
     }
     if (!mode) {
         last_mode = 0;

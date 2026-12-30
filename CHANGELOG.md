@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-30)
 
 - **New menus.** The title card is a list on a slanted panel with the logo on
   the right: Play, Update (when there is one), Settings, More Ports and Exit
@@ -9,10 +9,26 @@
   regrouped.
 - **F10 opens on the controls card**, as a quick reference. A or Enter goes on
   to the settings; B, Esc or F10 closes it.
+- **The controls list in the corner no longer comes and goes.** It shows for
+  the first 20 seconds of each mission, then stays away until the next one.
+- **Fixed two faults in the sound and music code that could freeze or close the
+  game**, mostly in the menus, on loading screens and when leaving a mission.
 - Changes made in game are saved when you close the menu.
 - Fixed the title card being skipped when Enter or A was still held from
   starting the game, and keys pressed quickly in the menus getting lost.
 - The About tab shows every row again; the last ones had been cut off.
+- **F10 and Back+Start open the settings from the title card** too, not only in
+  play.
+- **Starts on a clean Windows.** The Microsoft runtime files the game needs are
+  now in the zip.
+- Fixed a rare black screen or freeze at start-up, and sound that could clip
+  when many voices played at once.
+- A damaged disc image is now refused with a message, instead of leaving files
+  out.
+- Can be set up and updated by RecompLauncher. Started from there, the game
+  leaves updates to it.
+- On Intel graphics, a workaround for small light squares flickering on some
+  surfaces. Not tested on an Intel card yet.
 
 ## 1.0.1 (2026-12-25)
 

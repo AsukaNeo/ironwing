@@ -3,9 +3,8 @@ A recompilation of GunValkyrie for the original Xbox, running natively on
 Windows.
 https://github.com/AsukaNeo/ironwing
 
-This is a BETA. The missions play with sound, but THE GAME CAN FREEZE OR
-CLOSE NOW AND THEN, most often while loading or after a long session. That is
-the main problem left before 1.0. Save often. If it happens, report it at
+The missions play with music, speech and sound effects. If the game ever
+freezes or closes, report it at
 https://github.com/AsukaNeo/ironwing/issues with xbox_kernel.log (and
 ironwing_stall.txt if there is one) from this folder. Never attach game files.
 
